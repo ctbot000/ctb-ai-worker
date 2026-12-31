@@ -74,16 +74,14 @@ The connection comes from [Pydantic AI](https://pydantic.dev/docs/ai/models/over
 ## How it works
 
 ```mermaid
-flowchart LR
-    you(["You"]) -->|tasks| backlog[("Backlog")]
-    duties["Duties<br/>on a schedule"] --> backlog
-    goals["Company goals"] -->|when the backlog is empty| planner["Plan"]
-    planner --> backlog
+flowchart TB
+    you(["Tasks from you"]) --> backlog[("Backlog")]
+    duties["Regular duties"] --> backlog
+    plan["Its own plan,<br/>made from the goals"] --> backlog
     backlog --> work["Work with the model:<br/>web, files, memory,<br/>connected services"]
+    work <-->|"questions,<br/>approvals"| manager(["You"])
     work --> review["Check the result"]
     review --> result["Files and report"]
-    result --> you
-    work <-->|"questions and approvals"| you
 ```
 
 The model decides how to do a task. Everything around it is ordinary code: the order of work, the budget, the
