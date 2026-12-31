@@ -1,0 +1,49 @@
+# The settings of the worker. Every line can be left out, and then has the value shown here,
+# except for the role and the duties. Restart the worker after a change.
+
+name = "CTB Worker"
+company = "CTB"
+role = "product researcher and writer"
+timezone = "Asia/Seoul"
+report_at = "18:00"  # When the daily report goes to CTB_NOTIFY.
+review = true        # Let the worker check each result once more before it hands it in.
+
+[model]
+# Any model as "provider:model", such as:
+#   "anthropic:claude-opus-5-6"    ANTHROPIC_API_KEY
+#   "openai:gpt-5.6-sol"           OPENAI_API_KEY
+#   "google:gemini-…"              GOOGLE_API_KEY
+#   "openrouter:z-ai/glm-5.4"      OPENROUTER_API_KEY
+#   "ollama:gemma4:e4b-it-qat"     no key, runs on your computer
+name = "anthropic:claude-opus-5-6"
+fallbacks = []             # Other models to use, in this order, while the first one fails.
+thinking = "medium"        # minimal, low, medium, high, xhigh, max, or default to leave it to the model.
+max_output_tokens = 32000
+context_window = 0         # Only for models whose size isn't known. `ctb-worker check` tells you.
+base_url = ""              # Any other server that speaks the OpenAI protocol. `name` is then the plain model name.
+api_key_env = ""           # The variable in .env that holds the key of that server.
+
+[limits]
+usd_per_day = 5.0          # The worker rests until the next day when this is used up.
+tokens_per_day = 0         # The same in tokens. 0 means no limit. Needed for models without a known price.
+steps_per_task = 40        # One step is one answer of the model.
+own_tasks_per_day = 5      # How many tasks it may give itself. 0 turns its own planning off.
+plan_every_hours = 4       # How long it waits before it plans again.
+
+[web]
+search = "duckduckgo"      # Or "tavily" with TAVILY_API_KEY, or "off".
+# The worker opens pages that it found through a search or a link. On these hosts, and on those that
+# you or the company files name, it may open any page.
+trusted_hosts = []
+
+[approvals]
+# Tools of connected services (mcp.json) that may run without asking you. Only list what is safe to repeat.
+allow = []                 # Such as ["github_get_*", "github_list_*", "github_search_*", "github_*_read"]
+
+[[duties]]
+name = "weekly product check"
+cron = "0 9 * * 1"         # Mondays at 09:00
+task = """
+Look at the public GitHub page of each CTB product, and at its open issues and pull requests.
+Write status/<today's date>.md: what is new since the last file in status/, what needs an answer,
+and the one thing per product that would help its users most. Keep it under one page."""

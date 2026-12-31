@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ctb-ai-worker"
+version = "0.1.0"
+description = "An autonomous AI worker for CTB that runs on any LLM"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "CTBot000" }]
+keywords = ["ai-agent", "autonomous-agent", "llm", "pydantic-ai", "mcp"]
+dependencies = [
+  "apprise>=1.9",
+  "croniter>=6.0",
+  "filelock>=3.20",
+  "httpx2>=2.7",
+  "pydantic-ai-harness[repair-tool-arguments]>=1.1,<2",
+  "pydantic-ai-slim[anthropic,duckduckgo,google,groq,mcp,openai,openrouter,tavily,web-fetch]>=2.85,<3",
+  "python-dotenv>=1.1",
+  "typer>=0.20",
+  "tzdata",
+]
+
+[project.optional-dependencies]
+# Providers with large packages of their own.
+all = ["pydantic-ai-slim[bedrock,cohere,huggingface,mistral,xai]>=2.85,<3"]
+dev = ["pytest>=8.4", "pytest-xdist>=3.8", "ruff>=0.14"]
+
+[project.scripts]
+ctb-worker = "ctb_worker.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/ctbot000/ctb-ai-worker"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ctb_worker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -n auto"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S"]
+ignore = ["S101", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
